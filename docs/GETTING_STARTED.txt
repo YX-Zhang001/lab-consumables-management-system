@@ -1,0 +1,240 @@
+First time here? Read this first
+================================================================
+
+Note: the runtime package dist\ ships with this bundle, inside the
+tests\ folder. It works together with scripts\ and docs\ at the
+root of this folder -- no extra download needed.
+
+This bundle has three parts:
+
+  dist\               The system itself (double-click the exe
+                            inside to use it standalone)
+  scripts\                  Launch / backup / shortcut scripts
+  scripts\ngrok-tunnel\     Lets people outside your machine access
+                            the system (needed only for a public URL)
+
+Follow the steps below in order -- about 10 minutes total.
+
+
+Step 1: Unzip (required)
+----------------------------------------------------------------
+Extract the archive anywhere, e.g. D:\lab-consumables\
+
+  Note: dist, scripts and docs must stay in the same folder.
+        Do not split them or rename them.
+        Copying out only dist still works for local use,
+        but you lose the fixed public URL and the backup script.
+
+
+Step 2: Get it running for yourself (1 minute)
+----------------------------------------------------------------
+Double-click scripts\start.bat
+("Launch" script -- keep this filename as is)
+
+  If no fixed URL has been configured yet, it will ask you to do a
+  one-time setup first -- jump to Step 3.
+  Once configured, your browser opens http://127.0.0.1:26002
+  automatically. Log in with an account from the "Login accounts"
+  section below to confirm the system itself works.
+
+
+Step 3: Set up your own fixed public URL (about 5 minutes, once)
+----------------------------------------------------------------
+The fixed URL requires your own free ngrok account -- you cannot
+borrow someone else's.
+
+  1) Sign up
+     Open https://dashboard.ngrok.com/signup
+     Register with an email address. Free, no credit card.
+     Log in when done.
+
+  2) Copy your authtoken
+     Open https://dashboard.ngrok.com/get-started/your-authtoken
+     Copy the long string shown on the page.
+
+  3) Claim a fixed domain
+     Open https://dashboard.ngrok.com/domains
+     Free accounts come with one domain, like abc123xyz.ngrok-free.dev
+     If the list is empty, click New Domain and pick any name.
+     Copy the whole string (with or without https:// -- the script
+     strips it automatically).
+
+     ★ Never use the domain of the person who sent you this package.
+       One domain can only be used by one machine at a time; if two
+       machines try, NEITHER will connect.
+
+  4) Back in File Explorer, open the scripts\ngrok-tunnel
+     folder ("ngrok tunnel").
+     ★ If the folder only contains ngrok.zip without ngrok.exe,
+       no manual unzip needed -- double-clicking the launch script
+       extracts ngrok.exe automatically.
+     Then double-click first-setup.bat ("First-time setup"):
+        paste the authtoken, press Enter
+        paste the domain, press Enter
+     It performs a real connection test and reports whether it passed.
+
+     Only "setup finished AND connectivity test passed" means it works.
+     If the test fails, the window prints ngrok's own message and error
+     code -- follow what it says, then run the setup again.
+
+     After a passing test it asks "start the system now?".
+     Press Y and it launches everything for you (equivalent to Step 4).
+
+  Note: nothing appears in the window while pasting -- that is normal
+        (so people nearby cannot read it). Right-click inside the black
+        window to paste.
+
+
+Step 4: Everyday use
+----------------------------------------------------------------
+Double-click scripts\start.bat
+
+  This one click does all three things for you:
+     1. Starts the local service (port 26002)
+     2. Connects your fixed public URL
+     3. Copies the URL to the clipboard and opens the browser
+
+  You will see three windows:
+     the main window (shows the URL) + "local service" + "ngrok tunnel"
+     (the last two start minimized). Do not close any of them.
+
+  Your fixed URL looks like:
+     https://your-domain.ngrok-free.dev
+  Send it once -- it stays valid, no need to resend.
+
+  To stop sharing: double-click scripts\ngrok-tunnel\stop-sharing.bat
+  ("Stop sharing")
+
+
+Step 5: Put an icon on the desktop (optional, 30 seconds)
+----------------------------------------------------------------
+Double-click scripts\create-desktop-shortcut.bat ("Create desktop shortcut")
+
+  It creates a "Lab Consumables Management System" icon on your desktop, so you no
+  longer have to dig into the folder to find the bat:
+
+     double-click the desktop icon  ->  start service + connect URL
+                                        + open browser (one step)
+
+  The icon points to the same launch script, fully equivalent.
+  If the icon does not appear (antivirus software sometimes blocks
+  PowerShell scripts), just keep double-clicking the bat directly.
+
+
+Step 6: Back up your data (weekly is fine, 10 seconds)
+----------------------------------------------------------------
+Double-click scripts\backup-data.bat ("Backup data")
+
+  It copies the whole dist\data folder to something like
+  备份\2026-10-27-1830\ at the project root -- one new folder per run,
+  never overwriting previous backups. It only copies and never touches
+  the live data, so it works even while the system is running.
+
+  How to restore:
+     Open the backup folder, copy its json files back into
+     dist\data, overwriting the same names, then restart.
+
+  Also worth knowing: the system itself keeps one "previous version"
+  of every save as xxx.json.bak inside dist\data. There is only
+  one copy and the next save overwrites it -- good for emergencies
+  only, not a real backup.
+
+  One more thing: if a json file inside data gets corrupted (power
+  loss, full disk, "Save As" from Notepad), the system REFUSES TO
+  START and tells you so, instead of running on empty data. That is
+  intentional -- running on empty data means the first save wipes the
+  original file, and THAT would be truly unrecoverable.
+
+
+Tunnel not working? Look here first
+----------------------------------------------------------------
+Double-click scripts\ngrok-tunnel\diagnostics.bat ("Diagnostics")
+
+  It prints nine live status items at once: ngrok version, whether the
+  authtoken was written, the recorded domain, whether the service is
+  up, whether the tunnel works, who occupies ports 4040 / 26002,
+  proxy variables, the last log lines, and whether this machine can
+  reach the ngrok server.
+
+  Screenshot this whole window and send it back to whoever gave you
+  the package -- the cause is usually obvious from it.
+
+  A few common ones:
+
+  ERR_NGROK_105        wrong authtoken -- run first-setup.bat again
+  ERR_NGROK_108        too many tunnels on one account -- close ngrok
+                       elsewhere
+  ERR_NGROK_9009       a VPN / game accelerator is on -- quit them all
+                       and retry (free ngrok does not allow proxies)
+  ERR_NGROK_6024       ngrok.exe is too old -- ask the sender for a
+                       newer version
+  "domain not reserved"  the domain is not from your account, or is in
+                       use -- copy your own from
+                       dashboard.ngrok.com/domains
+  empty log            ngrok never started -- port 4040 is probably
+                       taken by another program; Diagnostics item 6
+                       shows who owns it, close it and retry
+
+
+Login accounts
+----------------------------------------------------------------
+No real accounts are included in this repository.
+
+  The shipped data folder is empty. Click "Register" on the login
+  page to create your own account. Student registration is open;
+  the admin role requires the invite code configured in .env.
+
+
+Where the data lives
+----------------------------------------------------------------
+Inside dist\data\:
+
+  users.json          accounts (passwords stored hashed)
+  consumables.json    consumable inventory
+  stock_records.json  stock-in / stock-out records
+  requests.json       purchase requests
+  notifications.json  in-app notifications
+  sessions.json       login tokens (safe to delete; rebuilt on start)
+
+  Backup: double-click scripts\backup-data.bat (see Step 6);
+          without the script, copy the whole dist\data folder.
+  Reset:  delete the data folder -- empty data is generated on restart.
+  Note:   xxx.json.bak files in data are the system's automatic
+          previous version; only one exists at a time and it is
+          overwritten on the next save. Emergency use only; deleting
+          them does not affect operation.
+
+
+Other things you may run into
+----------------------------------------------------------------
+  · Antivirus flags or blocks the program
+      Click "Allow" or add an exclusion. The exe carries a full Java
+      runtime (the runtime folder, 41 MB), which new programs often
+      get flagged for. It is not a virus.
+
+  · Windows Firewall prompt
+      Click "Allow access".
+
+  · Visitors see an English page
+      That is the ngrok free-tier interstitial. Click the blue
+      "Visit Site" button to enter; the same browser will not need to
+      click again for 7 days.
+
+  · Visitors cannot open it / it keeps spinning
+      Check: are all three windows still open? Did the computer go to
+      sleep? Is the main window still there (closing it is fine, but
+      the other two must stay)? The computer must stay on and awake.
+
+  · System requirements
+      Windows 10 / 11, 64-bit. macOS and 32-bit systems will not run it.
+
+  · Free quota
+      ngrok free tier: 1 GB traffic / 20k requests per month. Text and
+      table pages use very little; local-only use consumes nothing.
+
+
+One last note
+----------------------------------------------------------------
+This package is a standalone copy: you and the sender each keep your
+own data and cannot see each other's changes. To share one dataset,
+everyone must access the same URL on the same machine.

@@ -1,0 +1,199 @@
+Lab Consumables Management System - Desktop App
+================================================
+
+Note: this file describes the files inside the runtime package dist\.
+dist\ ships with this bundle (inside the tests\ folder). run.bat and
+打包成App\ mentioned below belong to the original development project
+and are NOT part of this repository -- they are background info only.
+The data directory is always dist\data\.
+
+
+1. What this is
+---------------
+The original system ("start run.bat, then open a browser") has been
+packaged into a standalone Windows desktop program.
+
+Benefits:
+  - Double-click LabConsumablesManager.exe and it works -- the browser
+    opens into the system automatically
+  - No JDK installation needed -- the required Java runtime ships
+    inside the package
+  - Copy the whole folder to another Windows PC and it just works
+
+
+2. How to use it
+----------------
+[Recommended] Double-click the desktop icon "Lab Consumables Management System"
+  It does three things automatically, no manual steps:
+    1. Starts the local service (fixed port 26002, via this exe)
+    2. Connects the fixed public URL so others can access it
+    3. Opens the browser into the system
+
+  Fixed URL (send once, stays valid forever):
+      https://<your-fixed-domain>.ngrok-free.dev
+      (the actual domain depends on your ngrok account: running
+      first-setup.bat writes it into ngrok_domain.txt; you can also see
+      it on the Domains page at dashboard.ngrok.com)
+
+  You will see three windows: a main window showing the URL, plus two
+  minimized windows in the taskbar. None of the three may be closed,
+  and the computer must not sleep or hibernate. To stop sharing,
+  double-click ngrok-tunnel\stop-sharing.bat in the project.
+
+[Local use only, no outside access needed]
+  Double-click LabConsumablesManager.exe inside this folder directly.
+  It starts only the local service and opens the browser -- no
+  internet exposure, no ngrok quota consumed.
+
+[What if I double-click again?]
+  No conflict. The launcher checks first: if it is already running it
+  just opens the browser; whatever step is missing, it fills it in.
+
+
+3. Where the data lives
+-----------------------
+In data\ inside this folder:
+
+  data\users.json          user accounts
+  data\consumables.json    consumable inventory
+  data\stock_records.json  stock-in / stock-out records
+  data\requests.json       purchase requests
+  data\notifications.json  in-app notifications
+  data\sessions.json       login tokens
+
+To reset the system to empty, delete the data folder and restart
+(empty data is generated automatically).
+
+To back up: double-click backup-data.bat in the project-root scripts\ folder.
+  It copies the whole data folder to something like
+  项目根目录\备份\20261027-1850\data -- one new folder per run, never
+  overwriting earlier backups. It only copies, never touches the live
+  data, and works while the system is running.
+  If that script is not available (e.g. you copied this folder out
+  alone), manually copying the whole data folder works just as well.
+
+About xxx.json.bak:
+  Before every save the system keeps the previous version as .bak, so
+  data may contain a few such files. Only one copy exists and the next
+  save overwrites it -- emergency use only, not a long-term backup.
+  Normally ignore them; deleting them does not affect operation.
+
+Also worth knowing:
+  If any json gets corrupted (power loss, full disk, "Save As" from
+  Notepad), the system refuses to start and explains in the console
+  which file is broken and how to recover. This is intentional --
+  running on empty data means the first save wipes the original file,
+  and that would be truly unrecoverable.
+
+
+4. Relation to the original run.bat
+-----------------------------------
+Both can be used, the data format is identical, but each has its OWN
+data folder:
+
+  - run.bat reads       project-root\data\
+  - this App reads      打包成App\输出\Lab Consumables Management System\data\
+
+Data entered in run.bat does not automatically appear in this App,
+and vice versa. To migrate, copy the whole data folder over.
+
+
+5. How to send it to someone else
+---------------------------------
+Zip the ENTIRE "Lab Consumables Management System" folder (including runtime, app,
+data, etc.), send the zip; the recipient unzips and double-clicks the
+exe.
+
+  - Recipient needs: Windows 10 / 11, 64-bit
+  - No Java, no dependencies required
+
+Note: what you send is an independent copy -- data you entered does
+not sync to it. For several people to share one dataset, have them
+all open the fixed URL (double-click the desktop icon, or the tunnel
+launcher), and send them that URL.
+
+
+6. Repackaging (only needed after code changes)
+-----------------------------------------------
+After changing Java code in src\, run 重新打包App.bat in the parent
+(打包成App\) folder of the dev project. It:
+
+  1. Backs up the data folder first (your data is not lost)
+  2. Recompiles and repackages
+  3. Puts the web files and data back into the new App
+
+图标.ico and 生成图标.py generate the program icon; normally ignore
+them. To change the icon, edit 生成图标.py and repackage.
+
+(In THIS repository, rebuild with the root pom.xml -- `mvn package`
+produces target/lab.jar -- then replace dist\app\lab.jar.
+See src\README.md for details.)
+
+
+7. What is in this folder (what must NOT be deleted)
+----------------------------------------------------
+Everything the exe needs is here; deleting the wrong item breaks the
+launch. Three categories by deletability:
+
+[NEVER delete] the system will not run, or all data is lost
+  runtime\                      41 MB   Java runtime (this is why no
+                                        JDK install is needed)
+    runtime\bin\server\jvm.dll  12 MB   the JVM itself
+    runtime\lib\modules         23 MB   runtime module image
+    runtime\bin\*.dll           6 MB    graphics, fonts, C runtime etc.
+  app\lab.jar                   46 KB   the application itself
+  app\gson-2.10.1.jar           277 KB  third-party JSON library
+  app\Lab Consumables Management System.cfg            launch config (main class lab.Main)
+  LabConsumablesManager.exe        420 KB  main program
+  index.html  app.html                  login page / main UI
+  css\  js\                             styles and front-end scripts
+  data\                         ★      real business data (see below)
+  favicon.svg                           browser tab icon (deleting it
+                                        only makes the tab icon blank)
+
+  ★★ About data\ ★★
+  It is not program code -- it is the data you and your classmates
+  entered: accounts, consumables, stock records, purchase requests,
+  notifications, login tokens. Deleting it = everything gone, no
+  recovery. To back up: double-click scripts\backup-data.bat at the
+  project root (or copy the whole data folder manually).
+  Only delete it when you want a full reset (empty data regenerates
+  on restart).
+
+[Safe to delete, but keep if possible]
+  USER_GUIDE.txt                this file
+  Lab Consumables Management System.ico         copy of the program icon, identical to
+                                打包成App\图标.ico in the dev project
+  Lab Consumables Management System - 快捷方式.lnk
+                                a shortcut; you already have one on the
+                                desktop, this one is redundant
+  runtime\legal\                255 KB third-party license texts, docs
+                                only, does not affect operation
+
+[No point compressing further]
+  This folder is already trimmed: of the 41 MB, 40 MB is the Java
+  runtime. Removing more would only break the "no JDK needed" feature;
+  there is nothing big left to save.
+
+
+8. FAQ
+------
+Q: Double-clicked and the window flashed, but no browser opened?
+   A: Read the console window. The most common cause is a taken port --
+      the program automatically tries the next one (8080 -> 8090 ->
+      8899 -> ...) and prints the URL actually in use. Type that URL
+      into the browser manually.
+
+Q: Console says "the specified port is occupied"?
+   A: This only appears when a port was set manually; a normal
+      double-click will not hit it.
+
+Q: Others on the LAN cannot open my URL?
+   A: Windows Firewall shows a prompt on first run -- click "Allow
+      access". If the campus network isolates clients, connections are
+      blocked by the network itself; switch to the fixed-URL setup
+      (double-click the desktop icon).
+
+Q: Something on the computer already occupies 8080?
+   A: No problem -- the program automatically moves to the next port
+      and prints the URL in the console window.
